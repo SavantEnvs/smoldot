@@ -1,0 +1,36 @@
+[package]
+name = "smoldot-mayhem-fuzz"
+version = "0.0.0"
+authors = ["Automatically generated"]
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+
+# Depend on the `smoldot` (lib) crate directly via path, with the default features (std,
+# database-sqlite, wasmtime) turned OFF: the SCALE header decoder (crate::header) needs none of
+# them, and the crate is explicitly maintained no_std-compatible (see lib/src/header.rs's own
+# doc comment), so this avoids compiling wasmtime/rusqlite entirely — a large chunk of this
+# otherwise-heavy workspace we don't need for this harness (netnew-worker-prompt.md: "fine to
+# fuzz-build only the specific crate containing your chosen target").
+[dependencies.smoldot]
+path = "../../lib"
+default-features = false
+
+# Standalone workspace: keeps this crate OUT of upstream's root [workspace] (which lists
+# "lib"/"full-node"/"light-base"/"wasm-node/rust" as members and which we must never edit) — see
+# port-rust skill.
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "decode_header"
+path = "fuzz_targets/decode_header.rs"
+
+[profile.release]
+opt-level = 3
+debug = true

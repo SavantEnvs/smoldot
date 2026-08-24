@@ -1,0 +1,11 @@
+# Mayhem target: SCALE-encoded Substrate/Polkadot block-header decoding, smoldot::header::decode
+# (libFuzzer, built by mayhem/build.sh via cargo-fuzz at /mayhem/decode_header). Seeds are real
+# headers from Rococo/Polkadot/Kusama (mayhem/decode-header/testsuite/).
+project: savantenvs/smoldot
+target: decode-header
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/decode-header/testsuite
+cmds:
+  - cmd: /mayhem/decode_header
+    libfuzzer: true
