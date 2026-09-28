@@ -1,0 +1,34 @@
+[package]
+name = "smoldot-mayhem-fuzz"
+version = "0.0.0"
+authors = ["Automatically generated"]
+publish = false
+edition = "2021"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+
+# Depend on the `smoldot` crate directly via path, at the repo root (UPSTREAM's layout here — the
+# lib/full-node/light-base/wasm-node monorepo split happened later). network-connection-encrypted
+# exercises libp2p::connection, which the original mayhemheroes harness fuzzed with the crate's
+# DEFAULT features (std, database-sqlite, wasmtime) on — keep that faithfully, not the stripped
+# no_std build the current live decode-header harness uses.
+[dependencies.smoldot]
+path = "../.."
+
+# Standalone workspace: keeps this crate OUT of upstream's root [workspace] (which lists
+# "."/"bin/full-node"/"bin/light-base"/"bin/wasm-node/rust" as members and which we must never
+# edit) — see port-rust skill.
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "network_connection_encrypted"
+path = "fuzz_targets/network_connection_encrypted.rs"
+
+[profile.release]
+opt-level = 3
+debug = true

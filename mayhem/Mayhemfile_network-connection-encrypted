@@ -1,0 +1,10 @@
+# Mayhem target: smoldot's post-handshake connection state machine
+# (smoldot::libp2p::connection::established), fed pre-encrypted (Noise) frames — the same
+# harness mayhemheroes/smoldot fuzzed as network-connection-encrypted (libFuzzer, built by
+# mayhem/build.sh via cargo-fuzz at /mayhem/network_connection_encrypted).
+# origin: https://app.mayhem.security/mayhemheroes/smoldot/network-connection-encrypted/10
+project: savantenvs/smoldot
+target: network-connection-encrypted-buggy-mhh-run-10
+cmds:
+  - cmd: /mayhem/network_connection_encrypted
+    libfuzzer: true
